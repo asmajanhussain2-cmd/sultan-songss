@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SULTAN - MOBILE LIVE</title>
+    <style>
+        body, html { margin: 0; padding: 0; overflow: hidden; background: #000; font-family: sans-serif; height: 100%; }
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        /* FULL SCREEN OVERLAY FOR MOBILE */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 100;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; text-align: center;
+        }
+
+        .enter-text { color: #0ff; font-size: 24px; letter-spacing: 5px; animation: blink 1s infinite; }
+        @keyframes blink { 0% {opacity: 1;} 50% {opacity: 0.3;} 100% {opacity: 1;} }
+
+        /* MOBILE OPTIMIZED LOGO */
+        #ui { position: relative; z-index: 10; height: 100vh; display: none; align-items: center; justify-content: center; pointer-events: none; }
+        .logo-box {
+            padding: 20px; border: 2px solid #fff; background: rgba(0,0,0,0.8);
+            box-shadow: 0 0 30px #f00; text-align: center;
+        }
+        .sultan-text { color: #fff; font-size: 35px; margin: 0; letter-spacing: 8px; text-shadow: 2px 2px #f00; }
+    </style>
+</head>
+<body onclick="startEverything()">
+
+<div id="overlay">
+    <div class="enter-text">TAP TO START<br>SULTAN SYSTEM</div>
+</div>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="vis-canvas"></canvas>
+
+<div id="ui">
+    <div class="logo-box" id="mainLogo">
+        <h1 class="sultan-text">SULTAN</h1>
+        <div style="color: #0ff; font-size: 10px; margin-top: 5px;">MOBILE SYSTEM ACTIVE</div>
+    </div>
+</div>
+
+<audio id="sultanTrack" loop src="sultan.mp3"></audio>
+
+<script>
+    const bgC = document.getElementById('bg-canvas');
+    const visC = document.getElementById('vis-canvas');
+    const audio = document.getElementById('sultanTrack');
+    const overlay = document.getElementById('overlay');
+    const ui = document.getElementById('ui');
+
+    function resize() {
+        bgC.width = visC.width = window.innerWidth;
+        bgC.height = visC.height = window.innerHeight;
+    }
+    window.onresize = resize;
+    resize();
+
+    function startEverything() {
+        audio.play();
+        overlay.style.display = 'none';
+        ui.style.display = 'flex';
+        render();
+    }
+
+    // Matrix Rain Effect
+    const bgCtx = bgC.getContext('2d');
+    let columns = Math.floor(bgC.width / 20);
+    let drops = new Array(columns).fill(1);
+
+    function drawMatrix() {
+        bgCtx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        bgCtx.fillRect(0, 0, bgC.width, bgC.height);
+        bgCtx.fillStyle = '#0F0';
+        for(let i=0; i<drops.length; i++) {
+            let text = String.fromCharCode(Math.random() * 128);
+            bgCtx.fillText(text, i*20, drops[i]*20);
+            if(drops[i]*20 > bgC.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(drawMatrix, 50);
+
+    const visCtx = visC.getContext('2d');
+    function render() {
+        visCtx.clearRect(0, 0, visC.width, visC.height);
+        let bars = 50;
+        for(let i=0; i<bars; i++) {
+            let bh = Math.random() * 100;
+            visCtx.fillStyle = i % 2 === 0 ? '#f00' : '#0ff';
+            // Mobile Visualizer Bars
+            visCtx.fillRect(i * (visC.width/bars), visC.height - bh, (visC.width/bars)-1, bh);
+        }
+        requestAnimationFrame(render);
+    }
+</script>
+</body>
+</html>
